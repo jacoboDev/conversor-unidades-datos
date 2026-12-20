@@ -1,12 +1,4 @@
-const units = [
-  { symbol: "B", name: "Bytes", power: 0 },
-  { symbol: "KB", name: "Kilobytes", power: 1 },
-  { symbol: "MB", name: "Megabytes", power: 2 },
-  { symbol: "GB", name: "Gigabytes", power: 3 },
-  { symbol: "TB", name: "Terabytes", power: 4 },
-  { symbol: "PB", name: "Petabytes", power: 5 },
-  { symbol: "EB", name: "Exabytes", power: 6 },
-];
+import { units, unitBySymbol, formatNumber, convertBytes } from "./converter.mjs";
 
 const amount = document.querySelector("#amount");
 const from = document.querySelector("#from");
@@ -23,32 +15,21 @@ for (const unit of units) {
 from.value = "MB";
 to.value = "GB";
 
-function unitBySymbol(symbol) {
-  return units.find((unit) => unit.symbol === symbol);
-}
-
-function formatNumber(value) {
-  if (!Number.isFinite(value)) return "—";
-  if (value !== 0 && (Math.abs(value) < 0.000001 || Math.abs(value) >= 1e15)) {
-    return value.toExponential(6);
-  }
-  return new Intl.NumberFormat("es-ES", { maximumFractionDigits: 10 }).format(value);
-}
-
 function convert() {
   const value = Number(amount.value);
   const base = system.value === "binary" ? 1024 : 1000;
   const source = unitBySymbol(from.value);
   const target = unitBySymbol(to.value);
 
-  if (!Number.isFinite(value) || value < 0) {
+  let converted;
+  try {
+    converted = convertBytes(value, from.value, to.value, system.value);
+  } catch {
     result.textContent = "Introduce una cantidad válida";
     formula.textContent = "";
     return;
   }
 
-  const bytes = value * base ** source.power;
-  const converted = bytes / base ** target.power;
   result.textContent = `${formatNumber(converted)} ${target.symbol}`;
   formula.textContent = `${formatNumber(value)} ${source.symbol} × ${base}^${source.power} ÷ ${base}^${target.power}`;
   message.textContent = "";

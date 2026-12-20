@@ -13,13 +13,21 @@ Web app sencilla para convertir entre bytes, kilobytes, megabytes, gigabytes, te
 
 ## Ejecutar
 
-Abre `index.html` en el navegador o sirve la carpeta con cualquier servidor estático:
+La app usa módulos ES, así que hay que servir la carpeta con cualquier servidor estático (abrir `index.html` directamente con `file://` puede fallar en algunos navegadores):
 
 ```bash
 python3 -m http.server 8000
 ```
 
 Después entra en <http://localhost:8000>.
+
+## Pruebas
+
+La lógica de conversión vive en `converter.mjs` y se prueba con el ejecutor de pruebas integrado en Node (sin instalar nada):
+
+```bash
+node --test
+```
 
 ## Tecnologías
 
