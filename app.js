@@ -1,4 +1,4 @@
-import { units, unitBySymbol, formatNumber, convertBytes } from "./converter.mjs";
+import { units, unitBySymbol, formatNumber, convertData } from "./converter.mjs";
 
 const amount = document.querySelector("#amount");
 const from = document.querySelector("#from");
@@ -23,7 +23,7 @@ function convert() {
 
   let converted;
   try {
-    converted = convertBytes(value, from.value, to.value, system.value);
+    converted = convertData(value, from.value, to.value, system.value);
   } catch {
     result.textContent = "Introduce una cantidad válida";
     formula.textContent = "";
@@ -31,7 +31,11 @@ function convert() {
   }
 
   result.textContent = `${formatNumber(converted)} ${target.symbol}`;
-  formula.textContent = `${formatNumber(value)} ${source.symbol} × ${base}^${source.power} ÷ ${base}^${target.power}`;
+  const steps = [`${formatNumber(value)} ${source.symbol}`, `× ${base}^${source.power}`];
+  if (!source.bits && target.bits) steps.push("× 8");
+  if (source.bits && !target.bits) steps.push("÷ 8");
+  steps.push(`÷ ${base}^${target.power}`);
+  formula.textContent = steps.join(" ");
   message.textContent = "";
 }
 
